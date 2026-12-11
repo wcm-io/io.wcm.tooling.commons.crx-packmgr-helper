@@ -30,9 +30,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.GregorianCalendar;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -55,6 +56,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.jackrabbit.JcrConstants;
+import org.apache.jackrabbit.util.ISO8601;
 import org.apache.jackrabbit.vault.fs.io.DocViewFormat;
 import org.apache.jackrabbit.vault.util.PlatformNameFormat;
 import org.jdom2.Attribute;
@@ -90,9 +92,6 @@ public final class ContentUnpacker {
     SAX_PARSER_FACTORY.setNamespaceAware(true);
   }
 
-  // same format as produced by org.apache.jackrabbit.util.ISO8601
-  private static final DateTimeFormatter JCR_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
-
   private static final DocViewFormat DOCVIEWFORMAT = new DocViewFormat();
 
   private final Pattern[] excludeFiles;
@@ -120,7 +119,8 @@ public final class ContentUnpacker {
     }
     else {
       // set to current date
-      this.dateLastReplicated = LocalDate.now(ZoneId.systemDefault()).atStartOfDay(ZoneId.systemDefault()).format(JCR_DATE_FORMAT);
+      ZonedDateTime today = LocalDate.now(ZoneId.systemDefault()).atStartOfDay(ZoneId.systemDefault());
+      this.dateLastReplicated = ISO8601.format(GregorianCalendar.from(today));
     }
   }
 
