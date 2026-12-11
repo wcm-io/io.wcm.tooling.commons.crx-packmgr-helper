@@ -56,7 +56,7 @@ class PackageDownloaderTest {
 
   private static final String PACKAGE_PATH = "/etc/packages/sample/mapping-sample-1-SNAPSHOT.zip";
   private static final String BUILD_URL = CRX_SERVICE_PATH + "/console.html" + PACKAGE_PATH + "?cmd=build";
-  private static final byte[] PACKAGE_DATA = new byte[] {
+  private static final byte[] PACKAGE_DATA = {
       0x50, 0x4b, 0x03, 0x04, 0x01, 0x02
   };
 
