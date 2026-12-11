@@ -20,6 +20,7 @@
 package io.wcm.tooling.commons.packmgr.install.crx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +29,8 @@ import org.apache.commons.io.IOUtils;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import io.wcm.tooling.commons.packmgr.PackageManagerException;
 
 class PackageInstalledCheckerTest {
 
@@ -51,6 +54,18 @@ class PackageInstalledCheckerTest {
     assertEquals(PackageInstalledStatus.INSTALLED, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.8"));
     assertEquals(PackageInstalledStatus.UPLOADED, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.9"));
     assertEquals(PackageInstalledStatus.NOT_FOUND, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.99"));
+  }
+
+  @Test
+  void testMissingResults() {
+    JSONObject result = new JSONObject("{\"other\":[]}");
+    assertThrows(PackageManagerException.class, () -> new PackageInstalledChecker(result));
+  }
+
+  @Test
+  void testResultsNotArray() {
+    JSONObject result = new JSONObject("{\"results\":\"invalid\"}");
+    assertThrows(PackageManagerException.class, () -> new PackageInstalledChecker(result));
   }
 
 }
