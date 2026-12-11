@@ -120,7 +120,7 @@ public final class ContentUnpacker {
     }
     else {
       // set to current date
-      this.dateLastReplicated = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).format(JCR_DATE_FORMAT);
+      this.dateLastReplicated = LocalDate.now(ZoneId.systemDefault()).atStartOfDay(ZoneId.systemDefault()).format(JCR_DATE_FORMAT);
     }
   }
 
