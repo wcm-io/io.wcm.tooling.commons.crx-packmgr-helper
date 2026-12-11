@@ -27,10 +27,13 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.util.EntityUtils;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerHttpActionException;
 
@@ -42,6 +45,8 @@ public final class PackageManagerInstallStatusCall implements HttpCall<PackageMa
   private final CloseableHttpClient httpClient;
   private final HttpClientContext context;
   private final String packageManagerInstallStatusURL;
+
+  private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   private static final Logger log = LoggerFactory.getLogger(PackageManagerInstallStatusCall.class);
 
@@ -81,14 +86,17 @@ public final class PackageManagerInstallStatusCall implements HttpCall<PackageMa
     int itemCount = 0;
 
     try {
-      JSONObject json = new JSONObject(jsonString);
-      JSONObject status = json.optJSONObject("status");
-      if (status != null) {
-        finished = status.optBoolean("finished");
-        itemCount = status.optInt("itemCount");
+      JsonNode json = JSON_MAPPER.readTree(jsonString);
+      if (json == null || !json.isObject()) {
+        throw new JsonMappingException(null, "Expected JSON object.");
+      }
+      JsonNode status = json.get("status");
+      if (status != null && status.isObject()) {
+        finished = status.path("finished").asBoolean();
+        itemCount = status.path("itemCount").asInt();
       }
     }
-    catch (JSONException ex) {
+    catch (JsonProcessingException ex) {
       throw PackageManagerHttpActionException.forJSONException(packageManagerInstallStatusURL, jsonString, ex);
     }
 

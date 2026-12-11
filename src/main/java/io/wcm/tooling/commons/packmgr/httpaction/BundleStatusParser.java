@@ -26,13 +26,18 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
-import org.json.JSONArray;
-import org.json.JSONObject;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 
 /**
  * Parses bundle status JSON response.
  */
 final class BundleStatusParser {
+
+  private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   private final List<Pattern> bundleStatusWhitelistBundleNames;
 
@@ -41,10 +46,17 @@ final class BundleStatusParser {
   }
 
   @SuppressWarnings("java:S3776") // complexity
-  BundleStatus parse(String jsonString) {
-    JSONObject json = new JSONObject(jsonString);
+  BundleStatus parse(String jsonString) throws JsonProcessingException {
+    JsonNode json = JSON_MAPPER.readTree(jsonString);
+    if (json == null || !json.isObject()) {
+      throw new JsonMappingException(null, "Expected JSON object.");
+    }
 
-    String statusLine = json.getString("status");
+    JsonNode statusNode = json.get("status");
+    if (statusNode == null || !statusNode.isTextual()) {
+      throw new JsonMappingException(null, "JSON response does not contain 'status' string.");
+    }
+    String statusLine = statusNode.asText();
 
     // get bundle stats
     int total = 0;
@@ -56,13 +68,14 @@ final class BundleStatusParser {
 
     // get list of all bundle names
     Set<String> bundleSymbolicNames = new HashSet<>();
-    JSONArray data = json.getJSONArray("data");
-    for (int i = 0; i < data.length(); i++) {
-      JSONObject item = data.getJSONObject(i);
-
-      String symbolicName = item.optString("symbolicName");
-      String state = item.optString("state");
-      boolean fragment = item.optBoolean("fragment");
+    JsonNode data = json.get("data");
+    if (data == null || !data.isArray()) {
+      throw new JsonMappingException(null, "JSON response does not contain 'data' array.");
+    }
+    for (JsonNode item : data) {
+      String symbolicName = item.path("symbolicName").asText("");
+      String state = item.path("state").asText("");
+      boolean fragment = item.path("fragment").asBoolean();
       boolean whitelisted = isWhitelisted(symbolicName);
 
       total++;

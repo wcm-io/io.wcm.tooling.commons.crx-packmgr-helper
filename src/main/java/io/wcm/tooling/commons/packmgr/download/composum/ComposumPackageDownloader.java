@@ -23,9 +23,10 @@ import java.io.File;
 
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerException;
 import io.wcm.tooling.commons.packmgr.PackageManagerHelper;
@@ -51,11 +52,11 @@ public class ComposumPackageDownloader implements VendorPackageDownloader {
       .addTextBody("force", "true");
     post.setEntity(entityBuilder.build());
     // execute post
-    JSONObject jsonResponse = pkgmgr.executePackageManagerMethodJson(pkgmgr.getHttpClient(), pkgmgr.getPackageManagerHttpClientContext(), post);
+    JsonNode jsonResponse = pkgmgr.executePackageManagerMethodJson(pkgmgr.getHttpClient(), pkgmgr.getPackageManagerHttpClientContext(), post);
 
-    String status = jsonResponse.optString("status", "not-found");
+    String status = jsonResponse.path("status").asText("not-found");
     boolean success = "successful".equals(status);
-    String packagePath = jsonResponse.optString("path", null);
+    String packagePath = jsonResponse.path("path").asText(null);
     if (!success) {
       throw new PackageManagerException("Package path detection failed: " + success);
     }
