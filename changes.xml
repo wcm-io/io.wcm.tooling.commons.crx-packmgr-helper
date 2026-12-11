@@ -25,7 +25,7 @@
   <body>
 
     <release version="3.0.0" date="not released">
-      <action type="update" dev="sseifert">
+      <action type="update" dev="sseifert" issue="92">
         Replace org.json library with Jackson. This is a breaking API change: PackageManagerHelper.executePackageManagerMethodJson and PackageManagerJsonCall now return Jackson JsonNode instead of org.json JSONObject, and PackageManagerHttpActionException.forJSONException(String, String, JSONException) was removed.
       </action>
     </release>
