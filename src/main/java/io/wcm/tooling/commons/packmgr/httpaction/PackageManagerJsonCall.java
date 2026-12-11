@@ -27,21 +27,28 @@ import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.util.EntityUtils;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerHttpActionException;
 
 /**
  * Call to package manager HTTP JSON interface.
  */
-public final class PackageManagerJsonCall implements HttpCall<JSONObject> {
+public final class PackageManagerJsonCall implements HttpCall<JsonNode> {
 
   private final CloseableHttpClient httpClient;
   private final HttpClientContext context;
   private final HttpRequestBase method;
+
+  private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   private static final Logger log = LoggerFactory.getLogger(PackageManagerJsonCall.class);
 
@@ -58,11 +65,11 @@ public final class PackageManagerJsonCall implements HttpCall<JSONObject> {
 
   @Override
   @SuppressWarnings("java:S1141") // nested try block
-  public JSONObject execute() {
+  public JsonNode execute() {
     log.debug("Call URL: {}", method.getURI());
 
     try (CloseableHttpResponse response = httpClient.execute(method, context)) {
-      JSONObject jsonResponse = null;
+      JsonNode jsonResponse = null;
 
       String responseString = EntityUtils.toString(response.getEntity());
       if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
@@ -70,16 +77,20 @@ public final class PackageManagerJsonCall implements HttpCall<JSONObject> {
         // get response JSON
         if (responseString != null) {
           try {
-            jsonResponse = new JSONObject(responseString);
+            jsonResponse = JSON_MAPPER.readTree(responseString);
+            if (jsonResponse != null && !jsonResponse.isObject()) {
+              throw new JsonMappingException(null, "Expected JSON object, got " + jsonResponse.getNodeType());
+            }
           }
-          catch (JSONException ex) {
+          catch (JsonProcessingException ex) {
             throw PackageManagerHttpActionException.forJSONException(method.getURI().toString(), responseString, ex);
           }
         }
         if (jsonResponse == null) {
-          jsonResponse = new JSONObject();
-          jsonResponse.put("success", false);
-          jsonResponse.put("msg", "Invalid response (null).");
+          ObjectNode emptyResponse = JsonNodeFactory.instance.objectNode();
+          emptyResponse.put("success", false);
+          emptyResponse.put("msg", "Invalid response (null).");
+          jsonResponse = emptyResponse;
         }
 
       }
