@@ -28,8 +28,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -53,7 +55,6 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.jackrabbit.JcrConstants;
-import org.apache.jackrabbit.util.ISO8601;
 import org.apache.jackrabbit.vault.fs.io.DocViewFormat;
 import org.apache.jackrabbit.vault.util.PlatformNameFormat;
 import org.jdom2.Attribute;
@@ -89,6 +90,9 @@ public final class ContentUnpacker {
     SAX_PARSER_FACTORY.setNamespaceAware(true);
   }
 
+  // same format as produced by org.apache.jackrabbit.util.ISO8601
+  private static final DateTimeFormatter JCR_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
+
   private static final DocViewFormat DOCVIEWFORMAT = new DocViewFormat();
 
   private final Pattern[] excludeFiles;
@@ -116,12 +120,7 @@ public final class ContentUnpacker {
     }
     else {
       // set to current date
-      Calendar cal = Calendar.getInstance();
-      cal.set(Calendar.HOUR_OF_DAY, 0);
-      cal.set(Calendar.MINUTE, 0);
-      cal.set(Calendar.SECOND, 0);
-      cal.set(Calendar.MILLISECOND, 0);
-      this.dateLastReplicated = ISO8601.format(cal);
+      this.dateLastReplicated = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).format(JCR_DATE_FORMAT);
     }
   }
 

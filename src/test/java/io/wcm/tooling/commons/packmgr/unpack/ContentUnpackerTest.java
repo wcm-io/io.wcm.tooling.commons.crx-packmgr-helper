@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
@@ -47,14 +48,14 @@ class ContentUnpackerTest {
 
   private static final File CONTENT_PACKAGE_TEST = new File("src/test/resources/unpack/content-package-test.zip");
 
-  private static final String[] EXCLUDE_FILES = new String[] {
+  private static final String[] EXCLUDE_FILES = {
       ".*/sling-ide-tooling/.*",
       "^META-INF/.*"
   };
-  private static final String[] EXCLUDE_NODES = new String[] {
+  private static final String[] EXCLUDE_NODES = {
       "^.*/scheduleday_0$"
   };
-  private static final String[] EXCLUDE_PROPERTIES = new String[] {
+  private static final String[] EXCLUDE_PROPERTIES = {
       "jcr\\:created",
       "jcr\\:createdBy",
       "jcr\\:lastModified",
@@ -106,6 +107,21 @@ class ContentUnpackerTest {
     assertReplicationActionActivate(outputDirectory, "jcr_root/content/adaptto/sample/en/.content.xml");
     assertReplicationActionActivate(outputDirectory, "jcr_root/content/adaptto/sample/en/schedule/.content.xml");
     assertReplicationActionActivate(outputDirectory, "jcr_root/content/adaptto/sample/en/schedule/oak--an-introduction-for-users/.content.xml");
+  }
+
+  @Test
+  void testUnpack_MarkReplicationActivated_DefaultDate() throws IOException {
+    File outputDirectory = new File("target/unpacktest-MarkReplicationActivated_DefaultDate");
+    outputDirectory.mkdirs();
+
+    props.setMarkReplicationActivated(true);
+
+    underTest = new ContentUnpacker(props);
+    underTest.unpack(CONTENT_PACKAGE_TEST, outputDirectory);
+
+    String content = Files.readString(new File(outputDirectory, "jcr_root/content/adaptto/.content.xml").toPath());
+    assertTrue(Pattern.compile("cq:lastReplicated=\"\\{Date\\}\\d{4}-\\d{2}-\\d{2}T00:00:00\\.000(Z|[+-]\\d{2}:\\d{2})\"")
+      .matcher(content).find(), content);
   }
 
   @Test
