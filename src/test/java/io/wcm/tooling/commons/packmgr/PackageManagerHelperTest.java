@@ -48,10 +48,10 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.jdom2.Document;
-import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.github.tomakehurst.wiremock.client.BasicCredentials;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
@@ -75,7 +75,7 @@ class PackageManagerHelperTest {
     props = PackageManagerTestUtil.createProperties(baseUrl);
   }
 
-  private JSONObject executeJson() throws Exception {
+  private JsonNode executeJson() throws Exception {
     PackageManagerHelper underTest = new PackageManagerHelper(props);
     try (CloseableHttpClient httpClient = underTest.getHttpClient()) {
       return underTest.executePackageManagerMethodJson(httpClient, underTest.getPackageManagerHttpClientContext(),
@@ -87,10 +87,10 @@ class PackageManagerHelperTest {
   void testExecuteJson() throws Exception {
     stubFor(get(JSON_PATH).willReturn(okJson("{\"success\":true,\"msg\":\"ok\",\"nested\":{\"count\":5}}")));
 
-    JSONObject result = executeJson();
-    assertTrue(result.getBoolean("success"));
-    assertEquals("ok", result.getString("msg"));
-    assertEquals(5, result.getJSONObject("nested").getInt("count"));
+    JsonNode result = executeJson();
+    assertTrue(result.path("success").asBoolean());
+    assertEquals("ok", result.path("msg").asText());
+    assertEquals(5, result.path("nested").path("count").asInt());
 
     // preemptive basic authentication
     verify(getRequestedFor(urlEqualTo(JSON_PATH)).withBasicAuth(new BasicCredentials("admin", "admin")));
@@ -141,8 +141,8 @@ class PackageManagerHelperTest {
     stubFor(get(JSON_PATH).inScenario("retry").whenScenarioStateIs("second")
       .willReturn(okJson("{\"success\":true}")));
 
-    JSONObject result = executeJson();
-    assertTrue(result.getBoolean("success"));
+    JsonNode result = executeJson();
+    assertTrue(result.path("success").asBoolean());
     verify(2, getRequestedFor(urlEqualTo(JSON_PATH)));
   }
 
@@ -420,7 +420,7 @@ class PackageManagerHelperTest {
   void testRelaxedSSLCheck() throws Exception {
     props.setRelaxedSSLCheck(true);
     stubFor(get(JSON_PATH).willReturn(okJson("{\"success\":true}")));
-    assertTrue(executeJson().getBoolean("success"));
+    assertTrue(executeJson().path("success").asBoolean());
   }
 
   @Test
@@ -435,9 +435,9 @@ class PackageManagerHelperTest {
 
     PackageManagerHelper underTest = new PackageManagerHelper(props);
     try (CloseableHttpClient httpClient = underTest.getHttpClient()) {
-      JSONObject result = underTest.executePackageManagerMethodJson(httpClient, underTest.getPackageManagerHttpClientContext(),
+      JsonNode result = underTest.executePackageManagerMethodJson(httpClient, underTest.getPackageManagerHttpClientContext(),
           new HttpGet("http://aem.invalid" + JSON_PATH));
-      assertTrue(result.getBoolean("success"));
+      assertTrue(result.path("success").asBoolean());
     }
   }
 

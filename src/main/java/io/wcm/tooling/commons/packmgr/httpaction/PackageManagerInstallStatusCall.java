@@ -31,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 
@@ -86,7 +87,10 @@ public final class PackageManagerInstallStatusCall implements HttpCall<PackageMa
 
     try {
       JsonNode json = JSON_MAPPER.readTree(jsonString);
-      JsonNode status = json != null ? json.get("status") : null;
+      if (json == null || !json.isObject()) {
+        throw new JsonMappingException(null, "Expected JSON object.");
+      }
+      JsonNode status = json.get("status");
       if (status != null && status.isObject()) {
         finished = status.path("finished").asBoolean();
         itemCount = status.path("itemCount").asInt();
