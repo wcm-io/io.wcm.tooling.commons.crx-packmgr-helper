@@ -20,16 +20,23 @@
 package io.wcm.tooling.commons.packmgr.install.crx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.IOUtils;
-import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+
+import io.wcm.tooling.commons.packmgr.PackageManagerException;
+
 class PackageInstalledCheckerTest {
+
+  private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
   private PackageInstalledChecker underTest;
 
@@ -39,7 +46,7 @@ class PackageInstalledCheckerTest {
     try (InputStream is = getClass().getResourceAsStream("/packmgr/listResponse.json")) {
       testResult = IOUtils.toString(is, StandardCharsets.UTF_8);
     }
-    JSONObject result = new JSONObject(testResult);
+    JsonNode result = JSON_MAPPER.readTree(testResult);
     underTest = new PackageInstalledChecker(result);
   }
 
@@ -51,6 +58,18 @@ class PackageInstalledCheckerTest {
     assertEquals(PackageInstalledStatus.INSTALLED, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.8"));
     assertEquals(PackageInstalledStatus.UPLOADED, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.9"));
     assertEquals(PackageInstalledStatus.NOT_FOUND, underTest.getStatus("Netcentric", "accesscontroltool-package", "2.0.99"));
+  }
+
+  @Test
+  void testMissingResults() throws Exception {
+    JsonNode result = JSON_MAPPER.readTree("{\"other\":[]}");
+    assertThrows(PackageManagerException.class, () -> new PackageInstalledChecker(result));
+  }
+
+  @Test
+  void testResultsNotArray() throws Exception {
+    JsonNode result = JSON_MAPPER.readTree("{\"results\":\"invalid\"}");
+    assertThrows(PackageManagerException.class, () -> new PackageInstalledChecker(result));
   }
 
 }

@@ -28,9 +28,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Enumeration;
+import java.util.GregorianCalendar;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -116,12 +119,8 @@ public final class ContentUnpacker {
     }
     else {
       // set to current date
-      Calendar cal = Calendar.getInstance();
-      cal.set(Calendar.HOUR_OF_DAY, 0);
-      cal.set(Calendar.MINUTE, 0);
-      cal.set(Calendar.SECOND, 0);
-      cal.set(Calendar.MILLISECOND, 0);
-      this.dateLastReplicated = ISO8601.format(cal);
+      ZonedDateTime today = LocalDate.now(ZoneId.systemDefault()).atStartOfDay(ZoneId.systemDefault());
+      this.dateLastReplicated = ISO8601.format(GregorianCalendar.from(today));
     }
   }
 

@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 
 class BundleStatusParserTest {
 
-  private static final Pattern[] DEFAULT_WHITELIST = new Pattern[] {
+  private static final Pattern[] DEFAULT_WHITELIST = {
       Pattern.compile("^com\\.day\\.crx\\.crxde-support$"),
       Pattern.compile("^com\\.adobe\\.granite\\.crx-explorer$"),
       Pattern.compile("^com\\.adobe\\.granite\\.crxde-lite$")

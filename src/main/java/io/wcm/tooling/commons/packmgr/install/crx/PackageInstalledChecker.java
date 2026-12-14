@@ -24,9 +24,8 @@ import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerException;
 
@@ -36,20 +35,19 @@ import io.wcm.tooling.commons.packmgr.PackageManagerException;
  */
 final class PackageInstalledChecker {
 
-  private final JSONArray results;
+  private final JsonNode results;
 
   static final String PACKMGR_LIST_URL = "/crx/packmgr/list.jsp";
 
   private static final long NOT_FOUND_DATE = -1;
   private static final long NOT_UNPACKED_DATE = 0;
 
-  PackageInstalledChecker(JSONObject result) {
-    try {
-      this.results = result.getJSONArray("results");
+  PackageInstalledChecker(JsonNode result) {
+    JsonNode resultsNode = result.get("results");
+    if (resultsNode == null || !resultsNode.isArray()) {
+      throw new PackageManagerException("JSON response from " + PACKMGR_LIST_URL + " does not contain 'results' array.");
     }
-    catch (JSONException ex) {
-      throw new PackageManagerException("JSON response from " + PACKMGR_LIST_URL + " does not contain 'results' array.", ex);
-    }
+    this.results = resultsNode;
   }
 
   public PackageInstalledStatus getStatus(String group, String name, String version) {
@@ -78,12 +76,11 @@ final class PackageInstalledChecker {
 
   private Map<String, Long> getVersionUnpackedDates(String group, String name) {
     Map<String, Long> map = new HashMap<>();
-    for (int i = 0; i < results.length(); i++) {
-      JSONObject item = results.getJSONObject(i);
-      String itemGroup = item.optString("group");
-      String itemName = item.optString("name");
-      String itemVersion = item.optString("version");
-      long itemLastUnpacked = item.optLong("lastUnpacked", NOT_UNPACKED_DATE);
+    for (JsonNode item : results) {
+      String itemGroup = item.path("group").asText("");
+      String itemName = item.path("name").asText("");
+      String itemVersion = item.path("version").asText("");
+      long itemLastUnpacked = item.path("lastUnpacked").asLong(NOT_UNPACKED_DATE);
       if (Strings.CS.equals(group, itemGroup) && Strings.CS.equals(name, itemName) && StringUtils.isNotBlank(itemVersion)) {
         map.put(itemVersion, itemLastUnpacked);
       }

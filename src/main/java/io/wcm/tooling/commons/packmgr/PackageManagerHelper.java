@@ -56,9 +56,10 @@ import org.apache.http.ssl.SSLContextBuilder;
 import org.jdom2.Document;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.httpaction.BundleStatus;
 import io.wcm.tooling.commons.packmgr.httpaction.BundleStatusCall;
@@ -272,7 +273,7 @@ public final class PackageManagerHelper {
    * @param method Get or Post method
    * @return JSON object
    */
-  public JSONObject executePackageManagerMethodJson(CloseableHttpClient httpClient, HttpClientContext context, HttpRequestBase method) {
+  public JsonNode executePackageManagerMethodJson(CloseableHttpClient httpClient, HttpClientContext context, HttpRequestBase method) {
     PackageManagerJsonCall call = new PackageManagerJsonCall(httpClient, context, method);
     return executeHttpCallWithRetry(call, 0);
   }

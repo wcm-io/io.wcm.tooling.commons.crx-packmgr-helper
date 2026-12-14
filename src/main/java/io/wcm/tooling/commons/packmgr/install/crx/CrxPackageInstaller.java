@@ -35,9 +35,10 @@ import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.jackrabbit.vault.packaging.DependencyHandling;
 import org.apache.jackrabbit.vault.packaging.PackageProperties;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerException;
 import io.wcm.tooling.commons.packmgr.PackageManagerHelper;
@@ -111,10 +112,10 @@ public class CrxPackageInstaller implements VendorPackageInstaller {
     post.setEntity(entityBuilder.build());
 
     // execute post
-    JSONObject jsonResponse = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
-    boolean success = jsonResponse.optBoolean("success", false);
-    String msg = jsonResponse.optString("msg", null);
-    String path = jsonResponse.optString("path", null);
+    JsonNode jsonResponse = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
+    boolean success = jsonResponse.path("success").asBoolean(false);
+    String msg = jsonResponse.path("msg").asText(null);
+    String path = jsonResponse.path("path").asText(null);
     if (success) {
       if (packageFile.isInstall()) {
         log.info("Package uploaded to {}, now installing...", path);
@@ -210,7 +211,7 @@ public class CrxPackageInstaller implements VendorPackageInstaller {
     String baseUrl = VendorInstallerFactory.getBaseUrl(url);
     String packageListUrl = baseUrl + PackageInstalledChecker.PACKMGR_LIST_URL;
     HttpGet get = new HttpGet(packageListUrl);
-    JSONObject result = pkgmgr.executePackageManagerMethodJson(httpClient, context, get);
+    JsonNode result = pkgmgr.executePackageManagerMethodJson(httpClient, context, get);
 
     Map<String, Object> props = ContentPackageProperties.get(packageFile.getFile());
     String group = (String)props.get(PackageProperties.NAME_GROUP);

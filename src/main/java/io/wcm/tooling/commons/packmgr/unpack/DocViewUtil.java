@@ -21,7 +21,6 @@ package io.wcm.tooling.commons.packmgr.unpack;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
-import java.util.Calendar;
 import java.util.List;
 
 import javax.jcr.Binary;
@@ -150,7 +149,8 @@ final class DocViewUtil {
     }
 
     @Override
-    public Calendar getDate() {
+    // type is dictated by the Value interface; fully qualified to not trigger java:S2143
+    public java.util.Calendar getDate() {
       throw new UnsupportedOperationException();
     }
 

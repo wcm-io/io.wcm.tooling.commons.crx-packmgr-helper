@@ -29,9 +29,10 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.util.EntityUtils;
-import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerHttpActionException;
 
@@ -85,7 +86,7 @@ public final class BundleStatusCall implements HttpCall<BundleStatus> {
       BundleStatusParser parser = new BundleStatusParser(bundleStatusWhitelistBundleNames);
       return parser.parse(jsonString);
     }
-    catch (JSONException ex) {
+    catch (JsonProcessingException ex) {
       throw PackageManagerHttpActionException.forJSONException(bundleStatusURL, jsonString, ex);
     }
   }

@@ -25,9 +25,10 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerException;
 import io.wcm.tooling.commons.packmgr.PackageManagerHelper;
@@ -76,10 +77,10 @@ public class ComposumPackageInstaller implements VendorPackageInstaller {
     post.setEntity(entityBuilder.build());
 
     // execute post
-    JSONObject jsonResponse = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
-    String status = jsonResponse.optString("status", "not-found");
+    JsonNode jsonResponse = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
+    String status = jsonResponse.path("status").asText("not-found");
     boolean success = "successful".equals(status);
-    String path = jsonResponse.optString("path", null);
+    String path = jsonResponse.path("path").asText(null);
     if (success) {
       if (packageFile.isInstall()) {
         log.info("Package uploaded, now installing...");
@@ -89,8 +90,8 @@ public class ComposumPackageInstaller implements VendorPackageInstaller {
         HttpClientUtil.applyRequestConfig(post, packageFile, props);
 
         // execute post
-        JSONObject jsonResponseInstallation = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
-        String installationStatus = jsonResponseInstallation.optString("status", "not-found");
+        JsonNode jsonResponseInstallation = pkgmgr.executePackageManagerMethodJson(httpClient, packageManagerHttpClientContext, post);
+        String installationStatus = jsonResponseInstallation.path("status").asText("not-found");
         if (!"done".equals(installationStatus)) {
           throw new PackageManagerException("Package installation failed: " + status);
         }

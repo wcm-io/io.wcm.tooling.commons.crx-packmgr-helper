@@ -27,7 +27,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.json.JSONObject;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.wcm.tooling.commons.packmgr.PackageManagerException;
 import io.wcm.tooling.commons.packmgr.PackageManagerHelper;
@@ -46,10 +47,10 @@ public class CrxPackageDownloader implements VendorPackageDownloader {
       .addBinaryBody("package", file)
       .addTextBody("force", "true");
     post.setEntity(entity.build());
-    JSONObject jsonResponse = pkgmgr.executePackageManagerMethodJson(pkgmgr.getHttpClient(), pkgmgr.getPackageManagerHttpClientContext(), post);
-    boolean success = jsonResponse.optBoolean("success", false);
-    String msg = jsonResponse.optString("msg", null);
-    String packagePath = jsonResponse.optString("path", null);
+    JsonNode jsonResponse = pkgmgr.executePackageManagerMethodJson(pkgmgr.getHttpClient(), pkgmgr.getPackageManagerHttpClientContext(), post);
+    boolean success = jsonResponse.path("success").asBoolean(false);
+    String msg = jsonResponse.path("msg").asText(null);
+    String packagePath = jsonResponse.path("path").asText(null);
     // package already exists - get path from error message and continue
     if (!success && Strings.CS.startsWith(msg, CRX_PACKAGE_EXISTS_ERROR_MESSAGE_PREFIX) && StringUtils.isEmpty(packagePath)) {
       packagePath = StringUtils.substringAfter(msg, CRX_PACKAGE_EXISTS_ERROR_MESSAGE_PREFIX);
