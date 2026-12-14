@@ -24,7 +24,7 @@
     xsi:schemaLocation="http://maven.apache.org/changes/2.0.0 https://maven.apache.org/xsd/changes-2.0.0.xsd">
   <body>
 
-    <release version="3.0.0" date="not released">
+    <release version="3.0.0" date="2026-12-14">
       <action type="update" dev="sseifert" issue="92">
         Replace org.json library with Jackson. This is a breaking API change: PackageManagerHelper.executePackageManagerMethodJson and PackageManagerJsonCall now return Jackson JsonNode instead of org.json JSONObject, and PackageManagerHttpActionException.forJSONException(String, String, JSONException) was removed.
       </action>
