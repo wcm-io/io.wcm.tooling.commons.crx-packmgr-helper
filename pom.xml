@@ -173,7 +173,7 @@
       <groupId>org.wiremock</groupId>
       <!-- use standalone artifact with shaded dependencies to not interfere with Jackson version used in production code -->
       <artifactId>wiremock-standalone</artifactId>
-      <version>3.13.2</version>
+      <version>3.13.3</version>
       <scope>test</scope>
     </dependency>
     <dependency>
